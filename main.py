@@ -19,7 +19,7 @@ SEED_UPDATES = [
     {"d": "2026-11-04", "title": "날짜별 단가 지원", "detail": "월 중간에 단가가 바뀌어도(업체 변경 등) 날짜별로 정확히 계산되도록 바꿨습니다."},
 ]
 STATUSES = ("먹음","미정","안먹음")
-CUTOFF = 8
+CUTOFF = 9
 AHEAD = 5
 DB_URL = os.environ.get("DATABASE_URL")
 KST = timezone(timedelta(hours=9))
@@ -78,7 +78,7 @@ def init_db():
         c.q("INSERT INTO meta VALUES('start',?) ON CONFLICT DO NOTHING", (now.date().isoformat(),))
         st = c.q("SELECT v FROM meta WHERE k='start'").fetchone()["v"]
         if st == now.date().isoformat() and now.hour >= CUTOFF:
-            c.q("INSERT INTO done VALUES(?) ON CONFLICT DO NOTHING", (st,))  # 시작일이 08:00 이후면 그날은 패널티 제외
+            c.q("INSERT INTO done VALUES(?) ON CONFLICT DO NOTHING", (st,))  # 시작일이 09:00 이후면 그날은 패널티 제외
         c.commit()
 
 def active_names(c):

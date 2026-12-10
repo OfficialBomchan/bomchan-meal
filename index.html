@@ -31,7 +31,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--l);border-radius:10px;fo
 
 <div id="v1"><h1>봄찬 점심 체크</h1><p class="sub">봄찬 점심밥 인원을 위한 앱입니다.</p>
 <div class="card"><b>이렇게 사용합니다</b><p>① 내 이름을 고릅니다.<br>② 달력에서 날짜를 눌러 먹음 / 안먹음을 선택합니다.<br>③ 오늘부터 근무일 5일 뒤까지 미리 선택할 수 있습니다.<br>④ 식사 당번이 매주 돌아가며 식사 관련 업무를 맡습니다. 당번은 <span id="dn0">BK</span> → <span id="dn1">JH</span> → <span id="dn2">MW</span> → <span id="dn3">PH</span> → <span id="dn4">SH</span> 순으로 매주 바뀌고, 그 주 당번이 쉬면 다음 당번이 대신합니다.<br>　- 11:40 식사 가져와서 데우기 시작<br>　- 11:50 식기 세팅<br>　- 12:00 개인별 반찬 및 국 세팅</p>
-<p><b>당일 08:00까지 미정이면 패널티 +1</b>, 08:00 이후 변경은 사유 입력과 담당자께 구두 공유가 필요합니다.</p></div>
+<p><b>당일 09:00까지 미정이면 패널티 +1</b>, 09:00 이후 변경은 사유 입력과 담당자께 구두 공유가 필요합니다.</p></div>
 <button class="btn" onclick="go(2)">다음</button><button class="btn o" style="margin-top:10px" onclick="openCost()">식대 관리</button><button class="btn o" style="margin-top:10px" onclick="openMembers()">구성원 관리</button></div>
 
 <div id="v2" class="hide"><button class="back" onclick="go(1)">← 뒤로</button><h1>누구세요?</h1><p class="sub">본인 이름을 선택하세요.</p><div class="names" id="names"></div></div>
@@ -106,7 +106,7 @@ async function save(){const ks=Object.keys(draft);if(!ks.length)return;let reaso
  let late=false;try{for(const ds of ks){const r=await api("api/meal",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({member:me,date:ds,status:draft[ds],reason:(ds<S.today||ds===S.today)?reason:""})});if(r.late)late=true}
   draft={};savedMap={};load();done(late)}
  catch(e){toast("저장 실패: 일부만 저장됐을 수 있습니다",1);draft={};savedMap={};load()}}
-function done(late){$("shb").innerHTML=`<div style="text-align:center;padding:8px 0 4px"><div style="font-size:40px;color:var(--g)">✓</div><b style="font-size:20px">선택이 완료되었습니다</b>${late?'<div class="warn" style="margin-top:12px">지난 날짜 또는 08:00 이후 변경입니다.<br>담당자께 반드시 구두로 공유하세요.</div>':""}</div><button class="btn" onclick="cl()">확인</button>`;$("sh").classList.remove("hide")}
+function done(late){$("shb").innerHTML=`<div style="text-align:center;padding:8px 0 4px"><div style="font-size:40px;color:var(--g)">✓</div><b style="font-size:20px">선택이 완료되었습니다</b>${late?'<div class="warn" style="margin-top:12px">지난 날짜 또는 09:00 이후 변경입니다.<br>담당자께 반드시 구두로 공유하세요.</div>':""}</div><button class="btn" onclick="cl()">확인</button>`;$("sh").classList.remove("hide")}
 function openEatout(){const opens=S.open;
  $("shb").innerHTML=`<div style="text-align:center;font-weight:700;margin-bottom:12px;font-size:17px">외식으로 표시할 날짜</div>`+
  opens.map(d=>{const on=D&&D.eatout&&D.eatout.includes(d);return `<button class="btn o" onclick="toggleEatout('${d}',${!on})" style="margin-top:8px">${+d.slice(5,7)}월 ${+d.slice(8)}일${on?" · 외식 취소":""}</button>`}).join("")+
@@ -115,7 +115,7 @@ function openEatout(){const opens=S.open;
 async function toggleEatout(d,on){const ok=await confirmSheet((on?d+" 전체를 외식으로 표시합니다. 그날 개인별 선택은 지워지고 식대·패널티에서 빠집니다.":d+" 외식 표시를 취소합니다."),on?"표시":"취소");if(!ok)return;
  try{await api("api/eatout",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({d,on})});toast(on?"외식으로 표시됨":"외식 취소됨");cl();draft={};savedMap={};await cal()}
  catch(e){toast(e.s==403?"PIN이 틀렸습니다":"처리 실패",1)}}
-function ask(past){return new Promise(res=>{$("shb").innerHTML=`<div class="warn">${past?"⚠ 지난 날짜를 수정합니다.":"08:00이 지났습니다."} 변경 사유를 입력하세요.<br>담당자께 반드시 구두로 공유해야 합니다.</div><textarea id="rs" rows="3" placeholder="사유"></textarea><button class="btn" id="ok">확인</button><button class="btn o" id="no">취소</button>`;
+function ask(past){return new Promise(res=>{$("shb").innerHTML=`<div class="warn">${past?"⚠ 지난 날짜를 수정합니다.":"09:00이 지났습니다."} 변경 사유를 입력하세요.<br>담당자께 반드시 구두로 공유해야 합니다.</div><textarea id="rs" rows="3" placeholder="사유"></textarea><button class="btn" id="ok">확인</button><button class="btn o" id="no">취소</button>`;
  $("sh").classList.remove("hide");$("no").onclick=()=>{cl();res(null)};$("ok").onclick=()=>{const v=$("rs").value.trim();if(!v){$("rs").focus();return}cl();res(v)}})}
 async function all(){const a=await api("api/all");const ic={"먹음":"●","안먹음":"×"};const NM=S.members;const eo=a.eatout||[];
  $("t1").innerHTML="<table><tr><th></th>"+a.days.map(d=>`<th>${+d.slice(5,7)}/${+d.slice(8)}</th>`).join("")+"<th>패널티</th></tr>"+
